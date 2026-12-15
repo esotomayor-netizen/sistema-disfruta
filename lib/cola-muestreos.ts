@@ -9,6 +9,8 @@ export const EVENTO_COLA = 'cola-muestreos-cambio'
 
 export interface Pendiente {
   clienteId: string
+  // API a la que se envía (cerezas: /api/muestreos, carozos: /api/carozos).
+  endpoint?: string
   creado: number
   datos: Record<string, unknown> & { variedad?: string; productor?: string }
   ultimoError?: string
@@ -86,7 +88,7 @@ export async function enviarPendientes(): Promise<{ enviados: number; restantes:
     for (const p of await listarPendientes()) {
       let res: Response
       try {
-        res = await fetch('/api/muestreos', {
+        res = await fetch(p.endpoint || '/api/muestreos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...p.datos, clienteId: p.clienteId }),

@@ -63,7 +63,7 @@ export default function ColaMuestreos() {
           {pendientes.map((p) => (
             <li key={p.clienteId} className="py-1.5 flex flex-wrap items-center gap-2">
               <span>{new Date(p.creado).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</span>
-              <span className="font-medium">{String(p.datos.variedad ?? '')}</span>
+              <span className="font-medium">{p.endpoint === '/api/carozos' ? 'Carozos · ' : ''}{String(p.datos.variedad ?? '')}</span>
               <span>{String(p.datos.productor ?? '')}</span>
               {p.ultimoError && <span className="text-red-700">· {p.ultimoError}</span>}
               {p.ultimoError && (

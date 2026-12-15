@@ -10,12 +10,14 @@ import { useEffect, useState } from 'react'
 // sistema (WhatsApp, correo, "Guardar en Archivos"...). El PDF se descarga
 // apenas carga la página porque iOS exige llamar a navigator.share() de
 // inmediato al tocar el botón, sin esperas de red entre medio.
-export default function PdfMuestreoBoton({ id, nombreArchivo, className = 'btn-primary' }: {
+export default function PdfMuestreoBoton({ id, nombreArchivo, className = 'btn-primary', api = '/api/muestreos' }: {
   id: number
   nombreArchivo: string
   className?: string
+  // API del módulo (cerezas: /api/muestreos, carozos: /api/carozos)
+  api?: string
 }) {
-  const url = `/api/muestreos/${id}/pdf`
+  const url = `${api}/${id}/pdf`
   const [archivo, setArchivo] = useState<File | null>(null)
   // cargando: preparando el archivo para compartir · compartir · descargar
   const [modo, setModo] = useState<'cargando' | 'compartir' | 'descargar'>('cargando')

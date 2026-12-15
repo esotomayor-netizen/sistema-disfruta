@@ -10,22 +10,22 @@ import {
 } from './muestreo'
 import type { MuestreoInforme } from '@/components/muestreo/InformeMuestreo'
 
-type RGB = [number, number, number]
+export type RGB = [number, number, number]
 
-const VERDE: RGB = [43, 62, 34]
-const GRIS: RGB = [107, 114, 128]
-const BORDE: RGB = [229, 231, 235]
+export const VERDE: RGB = [43, 62, 34]
+export const GRIS: RGB = [107, 114, 128]
+export const BORDE: RGB = [229, 231, 235]
 const CEREZA: RGB = [155, 28, 34]
-const AZUL: RGB = [37, 99, 235]
-const AMBAR: RGB = [217, 119, 6]
+export const AZUL: RGB = [37, 99, 235]
+export const AMBAR: RGB = [217, 119, 6]
 
-const CLASIF: Record<1 | 2 | 3, { fill: RGB; text: RGB }> = {
+export const CLASIF: Record<1 | 2 | 3, { fill: RGB; text: RGB }> = {
   1: { fill: [220, 252, 231], text: [22, 101, 52] },
   2: { fill: [254, 243, 199], text: [146, 64, 14] },
   3: { fill: [254, 226, 226], text: [153, 27, 27] },
 }
 
-function hex(h: string | undefined, fallback: RGB = CEREZA): RGB {
+export function hex(h: string | undefined, fallback: RGB = CEREZA): RGB {
   if (!h) return fallback
   const n = parseInt(h.replace('#', ''), 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
@@ -33,7 +33,7 @@ function hex(h: string | undefined, fallback: RGB = CEREZA): RGB {
 
 // Las fuentes estándar de PDF solo traen Latin-1: se reemplazan los
 // símbolos que quedarían como caracteres raros.
-function t(s: string | null | undefined) {
+export function t(s: string | null | undefined) {
   return (s ?? '')
     .replace(/≥/g, '>=')
     .replace(/≤/g, '<=')
@@ -42,14 +42,14 @@ function t(s: string | null | undefined) {
     .replace(/[^\x00-\xFF–—•…€]/g, '')
 }
 
-function fmtPct(n: number) {
+export function fmtPct(n: number) {
   return `${Number.isInteger(n) ? n : n.toFixed(1)}%`
 }
 
-interface Punto { label: string; pct: number; color?: string }
+export interface Punto { label: string; pct: number; color?: string }
 
 // Gráfico de barras vertical con etiquetas de % y, opcionalmente, la curva.
-function barras(doc: jsPDF, x: number, y: number, w: number, h: number, data: Punto[], opts: { curva?: boolean; color?: RGB }) {
+export function barras(doc: jsPDF, x: number, y: number, w: number, h: number, data: Punto[], opts: { curva?: boolean; color?: RGB }) {
   // Múltiplo de 20 para que las 4 líneas guía queden en valores redondos.
   const max = Math.max(20, Math.ceil(Math.max(...data.map((d) => d.pct), 0) / 20) * 20)
   const ejeX = 9
@@ -101,7 +101,7 @@ function barras(doc: jsPDF, x: number, y: number, w: number, h: number, data: Pu
 }
 
 // Barra 100% apilada con leyenda debajo.
-function apilada(doc: jsPDF, x: number, y: number, w: number, data: Punto[]) {
+export function apilada(doc: jsPDF, x: number, y: number, w: number, data: Punto[]) {
   const total = data.reduce((a, d) => a + d.pct, 0)
   if (!total) {
     doc.setFontSize(8)
@@ -138,13 +138,13 @@ function apilada(doc: jsPDF, x: number, y: number, w: number, data: Punto[]) {
   return ly + 3
 }
 
-function caja(doc: jsPDF, x: number, y: number, w: number, h: number) {
+export function caja(doc: jsPDF, x: number, y: number, w: number, h: number) {
   doc.setDrawColor(...BORDE)
   doc.setLineWidth(0.3)
   doc.roundedRect(x, y, w, h, 2, 2, 'S')
 }
 
-function tituloCaja(doc: jsPDF, x: number, y: number, titulo: string, sub?: string, color: RGB = [17, 24, 39]) {
+export function tituloCaja(doc: jsPDF, x: number, y: number, titulo: string, sub?: string, color: RGB = [17, 24, 39]) {
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9.5)
   doc.setTextColor(...color)

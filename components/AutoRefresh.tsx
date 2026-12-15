@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 // Páginas con formularios largos que se llenan en terreno: refrescarlas no
 // aporta datos y, sin señal, el refresco fallido recarga la página completa
 // y se pierde lo ingresado (por ejemplo las fotos de un muestreo).
-const SIN_REFRESCO = [/^\/muestreos\/nuevo$/, /^\/muestreos\/\d+\/editar$/]
+const SIN_REFRESCO = [/^\/(muestreos|carozos)\/nuevo$/, /^\/(muestreos|carozos)\/\d+\/editar$/]
 
 export default function AutoRefresh({ intervalMs = 30_000 }: { intervalMs?: number }) {
   const router = useRouter()
