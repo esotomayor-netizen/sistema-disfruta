@@ -1,4 +1,4 @@
-// Cálculos del módulo de Muestreo de Carozos (nectarines blancos y ciruelas).
+// Cálculos del módulo de Muestreo de Carozos (nectarines, duraznos y ciruelas).
 // Los conteos se registran en unidades (frutos) y los porcentajes se calculan
 // sobre el tamaño de la muestra, como en los informes de recepción de planta.
 
@@ -31,7 +31,7 @@ export type FrutoMadurez = Partial<Record<ZonaKey | 'brix', number | null>>
 
 export interface Defecto { key: string; label: string; frecuente?: boolean }
 
-// Defectos de calidad (no evolucionan). Tolerancia norma: 12% máximo.
+// Defectos de calidad (no evolucionan). Tolerancia: 12% (Disfrutafruit).
 export const DEFECTOS_CALIDAD: Defecto[] = [
   { key: 'RUSSET', label: 'Russet', frecuente: true },
   { key: 'FALTA_COLOR', label: 'Falta de color de cubrimiento', frecuente: true },
@@ -48,10 +48,11 @@ export const DEFECTOS_CALIDAD: Defecto[] = [
   { key: 'GRIETAS', label: 'Grietas' },
   { key: 'CLOCA', label: 'Daño de cloca' },
   { key: 'MANCHA', label: 'Mancha' },
+  { key: 'ESCAMA', label: 'Daño de escama' },
   { key: 'OTRO_CALIDAD', label: 'Otros calidad' },
 ]
 
-// Defectos de condición (evolutivos).
+// Defectos de condición (evolutivos). Tolerancia: 15% (Garcés Fruit, Tabla 2).
 export const DEFECTOS_CONDICION: Defecto[] = [
   { key: 'MACHUCON', label: 'Machucón', frecuente: true },
   { key: 'PARTIDURA_QUILLA', label: 'Partidura quilla', frecuente: true },
@@ -68,6 +69,9 @@ export const DEFECTOS_CONDICION: Defecto[] = [
   { key: 'DESHIDRATADO', label: 'Fruto deshidratado' },
   { key: 'QUEMADO_SOL', label: 'Quemado de sol' },
   { key: 'OIDIO', label: 'Oídio' },
+  { key: 'MANCHA_ROCE', label: 'Mancha por roce' },
+  { key: 'SUTURA', label: 'Sutura' },
+  { key: 'DANO_PRODUCTO', label: 'Daño por producto' },
   { key: 'OTRO_CONDICION', label: 'Otros condición' },
 ]
 
@@ -75,6 +79,7 @@ export const DEFECTOS_CONDICION: Defecto[] = [
 export const CRITICOS = [
   { key: 'insectos', label: 'Insectos vivos / cuarentenarios' },
   { key: 'residuos', label: 'Residuos, tierra o materias extrañas' },
+  { key: 'danoInterno', label: 'Daño interno' },
 ]
 
 // Calidad de llegada (cosecha / despacho).
@@ -85,16 +90,20 @@ export const LLEGADA = [
   { key: 'sinSombra', label: 'Fruta sin sombra / sin cubrir' },
 ]
 
-// Tolerancias. Calidad: 12% según norma. El resto es referencial y se puede
-// ajustar aquí.
+// Tolerancias.
+//  - Calidad ≤ 12%: Norma Disfrutafruit (4.5.1).
+//  - Condición ≤ 15%: Norma Garcés Fruit, Tabla 2.
+//  - Objeción de lote: Norma Garcés Fruit 2.4 (firmeza 2 lb sobre / 1 lb bajo
+//    el rango, condición > 30%, exportable < 50%, fondo verde > 15%,
+//    pudrición > 3%, cualquier defecto crítico).
+//  - Clasificación por defecto (1/2/3): referencial.
 export const TOL = {
   calidadTotal: 12,
-  condicionTotal: 10,
-  condicionRevisar: 5,
-  pudricion: 1,
+  condicionTotal: 15,
   fondoCumple: 90,
   cubrimientoCumple: 90,
   defecto: { c1: 0, c2: 5 },
+  objecion: { firmezaSobre: 2, firmezaBajo: 1, condicion: 30, exportable: 50, fondoVerde: 15, pudricion: 3 },
 }
 
 export function toConteos(v: unknown): Conteos {
@@ -197,9 +206,9 @@ export const MADUREZ_INFO: Record<EstadoMadurez, { titulo: string; detalle: stri
 }
 
 export const CALIDAD_INFO: Record<EstadoCalidad, { titulo: string; badge: string; rgb: [number, number, number] }> = {
-  APTO: { titulo: 'Calidad apta', badge: 'bg-green-600 text-white', rgb: [22, 128, 61] },
-  REVISAR: { titulo: 'Calidad: revisar', badge: 'bg-amber-500 text-white', rgb: [217, 119, 6] },
-  NO_APTO: { titulo: 'Calidad no apta', badge: 'bg-red-600 text-white', rgb: [220, 38, 38] },
+  APTO: { titulo: 'Cumple objetivos', badge: 'bg-green-600 text-white', rgb: [22, 128, 61] },
+  REVISAR: { titulo: 'No cumple objetivos', badge: 'bg-amber-500 text-white', rgb: [217, 119, 6] },
+  NO_APTO: { titulo: 'Lote objetable', badge: 'bg-red-600 text-white', rgb: [220, 38, 38] },
 }
 
 export interface Cumplimiento {
@@ -211,7 +220,7 @@ export interface Cumplimiento {
 
 export function resumenCarozo(m: CarozoLike) {
   const g = grupoInfo(m.grupo)
-  const norma: ParametrosVariedad | null = parametrosVariedad(m.variedad)
+  const norma: ParametrosVariedad | null = parametrosVariedad(m.variedad, m.grupo)
   const escala = CALIBRES[g.calibres]
   const cal = toConteos(m.calibres)
   const fondo = toConteos(m.colorFondo)
@@ -309,6 +318,9 @@ export function resumenCarozo(m: CarozoLike) {
     parametro: 'Defectos de calidad', norma: `≤ ${TOL.calidadTotal}%`, medido: `${pctCalidad}%`, cumple: pctCalidad <= TOL.calidadTotal,
   })
   cumplimiento.push({
+    parametro: 'Defectos de condición', norma: `≤ ${TOL.condicionTotal}%`, medido: `${pctCondicion}%`, cumple: pctCondicion <= TOL.condicionTotal,
+  })
+  cumplimiento.push({
     parametro: 'Defectos críticos', norma: 'Sin tolerancia', medido: hayCriticos ? 'Presentes' : 'No', cumple: !hayCriticos,
   })
 
@@ -327,18 +339,24 @@ export function resumenCarozo(m: CarozoLike) {
     if (fondoTotal > 0 && pctFondoCumple < TOL.fondoCumple) motivosMadurez.push(`color de fondo ${pctFondoCumple}% (exige ${TOL.fondoCumple}%)`)
   } else madurez = 'OPTIMO'
 
-  // Estado de calidad
+  // Estado del lote: objetable (criterios de objeción), no cumple objetivos
+  // (fuera de tolerancias) o cumple.
   let calidad: EstadoCalidad
   const motivosCalidad: string[] = []
+  const ob = TOL.objecion
   if (hayCriticos) motivosCalidad.push('defectos críticos presentes')
-  if (pctPudricion > TOL.pudricion) motivosCalidad.push(`pudrición ${pctPudricion}%`)
-  if (pctCalidad > TOL.calidadTotal) motivosCalidad.push(`calidad ${pctCalidad}% (tolerancia ${TOL.calidadTotal}%)`)
-  if (pctCondicion > TOL.condicionTotal) motivosCalidad.push(`condición ${pctCondicion}%`)
+  if (pctPudricion > ob.pudricion) motivosCalidad.push(`pudrición ${pctPudricion}% (máx. ${ob.pudricion}%)`)
+  if (pctCondicion > ob.condicion) motivosCalidad.push(`condición ${pctCondicion}% (máx. ${ob.condicion}%)`)
+  if (pctExportable < ob.exportable) motivosCalidad.push(`exportable ${pctExportable}% (mín. ${ob.exportable}%)`)
+  if (fondoTotal > 0 && pctFondoVerde > ob.fondoVerde) motivosCalidad.push(`fondo verde ${pctFondoVerde}% (máx. ${ob.fondoVerde}%)`)
+  if (norma && mejillas !== null && mejillas > norma.firmezaMax + ob.firmezaSobre) motivosCalidad.push(`mejillas ${mejillas} lb, más de ${ob.firmezaSobre} lb sobre el rango`)
+  if (norma && mejillas !== null && mejillas < norma.firmezaMin - ob.firmezaBajo) motivosCalidad.push(`mejillas ${mejillas} lb, más de ${ob.firmezaBajo} lb bajo el rango`)
   if (motivosCalidad.length) calidad = 'NO_APTO'
-  else if (pctCondicion > TOL.condicionRevisar || pctCalidad > TOL.calidadTotal * 0.75) {
-    calidad = 'REVISAR'
-    motivosCalidad.push(pctCondicion > TOL.condicionRevisar ? `condición ${pctCondicion}%` : `calidad ${pctCalidad}% cerca de la tolerancia`)
-  } else calidad = 'APTO'
+  else {
+    if (pctCalidad > TOL.calidadTotal) motivosCalidad.push(`calidad ${pctCalidad}% (tolerancia ${TOL.calidadTotal}%)`)
+    if (pctCondicion > TOL.condicionTotal) motivosCalidad.push(`condición ${pctCondicion}% (tolerancia ${TOL.condicionTotal}%)`)
+    calidad = motivosCalidad.length ? 'REVISAR' : 'APTO'
+  }
 
   return {
     grupo: g, norma, muestra, escala, curva, calibreTotal, corte, bajoCorteKeys, pctBajoCorte, pctPrecalibre,

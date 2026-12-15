@@ -88,7 +88,7 @@ export function generarPdfCarozo(m: CarozoInforme) {
   doc.text(t(`Informe de Muestreo de Calidad · ${r.grupo.label}`), M, 10)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
-  doc.text(t('Exportadora Disfruta S.A. — Norma de Carozos Disfrutafruit 2025-2026'), M, 16)
+  doc.text(t('Exportadora Disfruta S.A. — Normas de carozos Disfrutafruit 2025-2026 y Garcés Fruit 2023-2024'), M, 16)
   doc.text(t(`Emitido ${emitido}`), W - M, 16, { align: 'right' })
   doc.text(`Muestreo N° ${m.id}`, W - M, 10, { align: 'right' })
 
@@ -269,7 +269,7 @@ export function generarPdfCarozo(m: CarozoInforme) {
   const p0 = doc.getNumberOfPages()
   const a = tabla(`Defectos de calidad (tol. ${TOL.calidadTotal}%)`, AZUL, r.detalleCalidad, { n: r.calidadN, pct: r.pctCalidad }, M)
   doc.setPage(p0)
-  const b = tabla('Defectos de condición', AMBAR, r.detalleCondicion, { n: r.condicionN, pct: r.pctCondicion }, cx2)
+  const b = tabla(`Defectos de condición (tol. ${TOL.condicionTotal}%)`, AMBAR, r.detalleCondicion, { n: r.condicionN, pct: r.pctCondicion }, cx2)
   doc.setPage(Math.max(a.p, b.p))
   y = (a.p === b.p ? Math.max(a.y, b.y) : a.p > b.p ? a.y : b.y) + 6
 
@@ -356,7 +356,7 @@ export function generarPdfCarozo(m: CarozoInforme) {
     doc.line(M, H - 11, W - M, H - 11)
     doc.setFontSize(6.5)
     doc.setTextColor(...GRIS)
-    doc.text(t(`Calidad no apta: críticos, pudrición > ${TOL.pudricion}%, calidad > ${TOL.calidadTotal}% (norma) o condición > ${TOL.condicionTotal}% (referencial). Exportable = 100% - daños - bajo calibre de corte.`), M, H - 7.5)
+    doc.text(t(`Tolerancias: calidad ${TOL.calidadTotal}%, condición ${TOL.condicionTotal}%. Objetable: críticos, pudrición > ${TOL.objecion.pudricion}%, condición > ${TOL.objecion.condicion}%, exportable < ${TOL.objecion.exportable}%, fondo verde > ${TOL.objecion.fondoVerde}%, firmeza fuera de rango.`), M, H - 7.5)
     doc.text(`DLC Export · Muestreo carozos N° ${m.id} · Página ${p} de ${paginas}`, W - M, H - 4.5, { align: 'right' })
   }
   return doc

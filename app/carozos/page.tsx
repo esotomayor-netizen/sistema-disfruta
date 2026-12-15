@@ -85,7 +85,7 @@ export default async function CarozosPage({ searchParams }: { searchParams: SP }
     <div>
       <Header
         title="Muestreos de carozos"
-        subtitle="Nectarines blancos y ciruelas · madurez y calidad en terreno según norma"
+        subtitle="Nectarines, duraznos y ciruelas · madurez y calidad en terreno según norma"
         action={<Link href="/carozos/nuevo" className="btn-primary">+ Nuevo muestreo</Link>}
       />
 

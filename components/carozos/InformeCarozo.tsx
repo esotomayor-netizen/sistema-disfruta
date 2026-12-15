@@ -163,7 +163,7 @@ export default function InformeCarozo({ m }: { m: CarozoInforme }) {
 
       <div className="card">
         <h3 className="font-semibold text-gray-900">Cumplimiento de norma</h3>
-        <p className="text-xs text-gray-500 mb-3">{n ? `Norma de Carozos Disfrutafruit 2025-2026 · ${n.variedad}` : 'Variedad sin parámetros en la norma: solo se evalúan defectos.'}</p>
+        <p className="text-xs text-gray-500 mb-3">{n ? `Normas de carozos Disfrutafruit 2025-2026 y Garcés Fruit 2023-2024 · ${n.variedad}` : 'Variedad sin parámetros en la norma: solo se evalúan defectos.'}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -274,7 +274,7 @@ export default function InformeCarozo({ m }: { m: CarozoInforme }) {
           <div className="mt-3"><TablaDefectos titulo="Parámetro" filas={r.detalleCalidad} total={{ n: r.calidadN, pct: r.pctCalidad }} tone="bg-blue-50 text-blue-900" /></div>
         </div>
         <div className="card">
-          <h3 className="font-semibold text-amber-900 mb-2">Defectos de condición</h3>
+          <h3 className="font-semibold text-amber-900 mb-2">Defectos de condición <span className="text-xs font-normal text-gray-500">(tolerancia {TOL.condicionTotal}%)</span></h3>
           <BarrasDefectos data={r.detalleCondicion} color="#d97706" />
           <div className="mt-3"><TablaDefectos titulo="Parámetro" filas={r.detalleCondicion} total={{ n: r.condicionN, pct: r.pctCondicion }} tone="bg-amber-50 text-amber-900" /></div>
         </div>
@@ -326,7 +326,7 @@ export default function InformeCarozo({ m }: { m: CarozoInforme }) {
         </div>
       )}
       <p className="text-[11px] text-gray-400">
-        Porcentajes en base a la muestra tomada. Madurez según firmeza de mejillas, hombro y color de fondo de la norma. Calidad no apta con defectos críticos, pudrición &gt; {TOL.pudricion}%, calidad &gt; {TOL.calidadTotal}% (norma) o condición &gt; {TOL.condicionTotal}% (referencial). Exportable = 100% − daños − fruta bajo el calibre de corte.
+        Porcentajes en base a la muestra tomada. Madurez según firmeza de mejillas, hombro y color de fondo de la norma. Tolerancias: calidad {TOL.calidadTotal}% (Disfrutafruit) y condición {TOL.condicionTotal}% (Garcés Fruit). Lote objetable (Garcés Fruit 2.4): defectos críticos, pudrición &gt; {TOL.objecion.pudricion}%, condición &gt; {TOL.objecion.condicion}%, exportable &lt; {TOL.objecion.exportable}%, fondo verde &gt; {TOL.objecion.fondoVerde}%, o mejillas {TOL.objecion.firmezaSobre} lb sobre / {TOL.objecion.firmezaBajo} lb bajo el rango. Exportable = 100% − daños − fruta bajo el calibre de corte.
       </p>
     </div>
   )

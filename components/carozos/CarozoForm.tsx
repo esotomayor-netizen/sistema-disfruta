@@ -74,7 +74,7 @@ export function carozoVacio(): CarozoFormData {
 
 type SeccionConteo = 'calibres' | 'colorFondo' | 'colorCubrimiento' | 'defectosCalidad' | 'defectosCondicion'
 
-const CULTIVO_POR_ESPECIE: Record<string, string> = { NECTARIN: 'Nectarin', CIRUELA: 'Ciruela' }
+const CULTIVO_POR_ESPECIE: Record<string, string> = { NECTARIN: 'Nectarin', DURAZNO: 'Durazno', CIRUELA: 'Ciruela' }
 
 export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFormData; muestreoId?: number }) {
   const router = useRouter()
@@ -124,7 +124,7 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
 
   const g = grupoInfo(form.grupo)
   const escala = CALIBRES[g.calibres]
-  const norma = parametrosVariedad(form.variedad)
+  const norma = parametrosVariedad(form.variedad, form.grupo)
   const predio = predios.find((p) => String(p.id) === form.predioId)
 
   // Variedades sugeridas: las de la norma para el grupo y las del predio.
@@ -142,7 +142,7 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
   }, [form.grupo, g.especie, predio])
 
   const elegirVariedad = (v: string) => {
-    const p = parametrosVariedad(v)
+    const p = parametrosVariedad(v, form.grupo)
     // Si la variedad está en la norma, se ajusta el grupo (escala de calibre y color de fondo).
     setForm((f) => ({ ...f, variedad: v, ...(p && p.grupo !== f.grupo ? { grupo: p.grupo, calibres: {}, colorFondo: {}, medidas: [] } : {}) }))
   }
@@ -423,7 +423,7 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
         </div>
       ))}
 
-      {seccion('2. Matriz de madurez', 'Firmeza con presionómetro (lb) por zona y °Brix, fruto por fruto. Recomendado: 10 frutos.', (
+      {seccion('2. Matriz de madurez', 'Firmeza con presionómetro (lb) por zona y °Brix, fruto por fruto. Recomendado: 10 frutos en terreno (recepción: 30).', (
         <div className="space-y-3">
           <div className="rounded-xl border border-primary-200 bg-primary-50/40 p-3">
             <p className="text-sm font-semibold text-primary-900 mb-2">Fruto {form.madurez.length + 1}</p>
@@ -551,7 +551,7 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
               <p className="text-sm mt-2">Total calidad: <b className={r.pctCalidad > 12 ? 'text-red-600' : ''}>{r.pctCalidad}%</b></p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-amber-800 mb-1">Condición</h3>
+              <h3 className="text-sm font-semibold text-amber-800 mb-1">Condición <span className="font-normal text-gray-500">(tolerancia 15%)</span></h3>
               {listaDefectos(DEFECTOS_CONDICION, 'defectosCondicion')}
               <p className="text-sm mt-2">Total condición: <b>{r.pctCondicion}%</b></p>
             </div>
@@ -614,12 +614,12 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
       {/* Barra inferior fija con el resultado en vivo */}
       <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-30 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-          <span className={`px-2.5 py-1.5 rounded-lg text-xs font-bold ${estado.badge}`}>{estado.titulo.split(' –')[0]}</span>
-          <div className="flex-1 grid grid-cols-2 gap-2 text-center">
-            <div><p className="text-[10px] text-gray-500 uppercase">Exportable</p><p className="text-lg font-bold text-primary-700">{r.pctExportable}%</p></div>
-            <div><p className="text-[10px] text-gray-500 uppercase">Daños</p><p className="text-lg font-bold">{r.pctDanos}%</p></div>
+          <span className={`px-2 py-1.5 rounded-lg text-[11px] leading-tight font-bold max-w-[34%] text-center ${estado.badge}`}>{estado.titulo.split(' –')[0]}</span>
+          <div className="flex-1 min-w-0 grid grid-cols-2 gap-1 text-center">
+            <div className="min-w-0"><p className="text-[10px] text-gray-500 uppercase truncate">Export.</p><p className="text-base font-bold text-primary-700">{r.pctExportable}%</p></div>
+            <div className="min-w-0"><p className="text-[10px] text-gray-500 uppercase truncate">Daños</p><p className="text-base font-bold">{r.pctDanos}%</p></div>
           </div>
-          <button type="submit" disabled={guardando} className="btn-primary px-6 py-3 disabled:opacity-60">{guardando ? 'Guardando…' : 'Guardar'}</button>
+          <button type="submit" disabled={guardando} className="btn-primary px-4 py-3 disabled:opacity-60 shrink-0">{guardando ? 'Guardando…' : 'Guardar'}</button>
         </div>
         {error && <p className="text-center text-sm text-red-600 pb-2">{error}</p>}
       </div>

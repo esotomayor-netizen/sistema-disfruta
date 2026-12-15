@@ -7,7 +7,7 @@ export default function NuevoCarozoPage() {
     <div>
       <Header
         title="Nuevo muestreo de carozos"
-        subtitle="Nectarines blancos y ciruelas · madurez, calibre, color y defectos según norma"
+        subtitle="Nectarines, duraznos y ciruelas · madurez, calibre, color y defectos según norma"
         action={<Link href="/carozos" className="btn-secondary">← Volver</Link>}
       />
       <CarozoForm />

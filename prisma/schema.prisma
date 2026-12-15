@@ -549,7 +549,7 @@ model Muestreo {
   updatedAt         DateTime @updatedAt
 }
 
-// ── Módulo Muestreo de Carozos (nectarines blancos y ciruelas) ─────────────
+// ── Módulo Muestreo de Carozos (nectarines, duraznos y ciruelas) ───────────
 // Evaluación en terreno (pre-cosecha / cosecha) según la Norma de Carozos
 // Disfrutafruit: matriz de madurez (firmeza por zona y °Brix por fruto),
 // calibres, color de fondo y de cubrimiento, y defectos de calidad, condición
@@ -558,8 +558,8 @@ model MuestreoCarozo {
   id                Int      @id @default(autoincrement())
   fecha             DateTime
   tipo              String   @default("PRECOSECHA") // PRECOSECHA | COSECHA | DESPACHO
-  grupo             String // NECTARIN_BLANCO | CIRUELA_NEGRA | CIRUELA_ROJA | CIRUELA_DAGEN | CHERRY_PLUM
-  especie           String // NECTARIN | CIRUELA
+  grupo             String // ver GRUPOS en lib/carozos-norma.ts
+  especie           String // NECTARIN | DURAZNO | CIRUELA
   variedad          String
   predio            Predio?  @relation(fields: [predioId], references: [id])
   predioId          Int?

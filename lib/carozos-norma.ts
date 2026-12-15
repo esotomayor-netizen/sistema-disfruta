@@ -1,24 +1,30 @@
-// Parámetros de la NORMA DE CAROZOS DISFRUTAFRUIT 2025-2026 (Tablas 1.1a,
-// 1.4, 1.5 y 1.7 y Tablas 3.A, 3.B y 3.C de calibres).
-//
-// Por ahora el módulo cubre nectarines blancos y ciruelas. Duraznos y
-// nectarines de pulpa amarilla quedan fuera hasta tener sus parámetros.
+// Parámetros de cosecha por especie y variedad:
+//  - NORMA DE CAROZOS DISFRUTAFRUIT 2025-2026 (Tablas 1.1a, 1.4, 1.5, 1.7 y
+//    3.A, 3.B, 3.C).
+//  - NORMA DE CAROZOS GARCÉS FRUIT 2023-2024 para lo que la anterior no trae:
+//    duraznos amarillos (1.1a) y blancos (1.1b), nectarines amarillos (1.3),
+//    nectarines blancos adicionales (1.2a), candy plums (1.6) y calibres de
+//    Cherry plum (3.D).
 // Una variedad que no esté en estas tablas se registra igual, pero sin
 // evaluación de madurez contra norma (solo defectos).
 
 export type GrupoCarozo =
   | 'NECTARIN_BLANCO'
+  | 'NECTARIN_AMARILLO'
+  | 'DURAZNO_AMARILLO'
+  | 'DURAZNO_BLANCO'
   | 'CIRUELA_NEGRA'
   | 'CIRUELA_ROJA'
+  | 'CANDY_PLUM'
   | 'CIRUELA_DAGEN'
   | 'CHERRY_PLUM'
 
-export type Especie = 'NECTARIN' | 'CIRUELA'
+export type Especie = 'NECTARIN' | 'DURAZNO' | 'CIRUELA'
 
 // Escala de calibres: por peso (g) o por diámetro (mm).
-export type EscalaCalibre = 'PESO_NECTARIN' | 'PESO_CIRUELA' | 'MM_DAGEN'
+export type EscalaCalibre = 'PESO_NECTARIN' | 'PESO_CIRUELA' | 'MM_DAGEN' | 'MM_CHERRY'
 // Escala de color de fondo, de menos a más madura.
-export type EscalaFondo = 'NECTARIN' | 'CIRUELA_NEGRA' | 'CIRUELA' | 'DAGEN' | 'CHERRY'
+export type EscalaFondo = 'NECTARIN' | 'AMARILLA' | 'CIRUELA_NEGRA' | 'CIRUELA' | 'DAGEN' | 'CHERRY'
 
 export interface GrupoInfo {
   key: GrupoCarozo
@@ -30,14 +36,19 @@ export interface GrupoInfo {
 
 export const GRUPOS: GrupoInfo[] = [
   { key: 'NECTARIN_BLANCO', label: 'Nectarín blanco', especie: 'NECTARIN', calibres: 'PESO_NECTARIN', fondo: 'NECTARIN' },
+  { key: 'NECTARIN_AMARILLO', label: 'Nectarín amarillo', especie: 'NECTARIN', calibres: 'PESO_NECTARIN', fondo: 'AMARILLA' },
+  { key: 'DURAZNO_AMARILLO', label: 'Durazno amarillo', especie: 'DURAZNO', calibres: 'PESO_NECTARIN', fondo: 'AMARILLA' },
+  { key: 'DURAZNO_BLANCO', label: 'Durazno blanco', especie: 'DURAZNO', calibres: 'PESO_NECTARIN', fondo: 'NECTARIN' },
   { key: 'CIRUELA_NEGRA', label: 'Ciruela negra', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA_NEGRA' },
   { key: 'CIRUELA_ROJA', label: 'Ciruela roja', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA' },
+  { key: 'CANDY_PLUM', label: 'Candy plum', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA' },
   { key: 'CIRUELA_DAGEN', label: "Ciruela D'Agen (Sugar plum)", especie: 'CIRUELA', calibres: 'MM_DAGEN', fondo: 'DAGEN' },
-  { key: 'CHERRY_PLUM', label: 'Cherry plum', especie: 'CIRUELA', calibres: 'MM_DAGEN', fondo: 'CHERRY' },
+  { key: 'CHERRY_PLUM', label: 'Cherry plum', especie: 'CIRUELA', calibres: 'MM_CHERRY', fondo: 'CHERRY' },
 ]
 
 export const ESPECIES: { key: Especie; label: string }[] = [
-  { key: 'NECTARIN', label: 'Nectarines blancos' },
+  { key: 'NECTARIN', label: 'Nectarines' },
+  { key: 'DURAZNO', label: 'Duraznos' },
   { key: 'CIRUELA', label: 'Ciruelas' },
 ]
 
@@ -50,7 +61,7 @@ export function grupoInfo(g: string | null | undefined): GrupoInfo {
 export interface CalibreDef { key: string; min: number | null; max: number | null }
 
 export const CALIBRES: Record<EscalaCalibre, { unidad: 'g' | 'mm'; lista: CalibreDef[] }> = {
-  // Tabla 3.A Nectarines (g). PC: bajo 100 g.
+  // Tabla 3.A Duraznos - Nectarines (g). PC: bajo 100 g.
   PESO_NECTARIN: {
     unidad: 'g',
     lista: [
@@ -73,13 +84,22 @@ export const CALIBRES: Record<EscalaCalibre, { unidad: 'g' | 'mm'; lista: Calibr
       { key: '108', min: 64, max: 70 }, { key: 'PC', min: null, max: 64 },
     ],
   },
-  // Tabla 3.C Ciruelas D'Agen (mm). Se usa también para Cherry plum.
+  // Tabla 3.C Ciruelas D'Agen (mm).
   MM_DAGEN: {
     unidad: 'mm',
     lista: [
       { key: '5J', min: 45, max: null }, { key: '4J', min: 41.1, max: 45 }, { key: '3J', min: 39.1, max: 41 },
       { key: '2J', min: 36.1, max: 39 }, { key: 'J', min: 33.1, max: 36 }, { key: 'XL', min: 30, max: 33 },
       { key: 'PC', min: null, max: 30 },
+    ],
+  },
+  // Tabla 3.D Cherry plum (mm), norma Garcés Fruit.
+  MM_CHERRY: {
+    unidad: 'mm',
+    lista: [
+      { key: '5J', min: 44, max: null }, { key: '4J', min: 40, max: 44 }, { key: '3J', min: 36, max: 40 },
+      { key: '2J', min: 33, max: 36 }, { key: 'J', min: 30, max: 33 }, { key: 'XL', min: 27, max: 30 },
+      { key: 'PC', min: null, max: 27 },
     ],
   },
 }
@@ -104,6 +124,12 @@ export const FONDOS: Record<EscalaFondo, ColorDef[]> = {
     { key: 'VERDE', label: 'Verde', color: '#65a30d' },
     { key: 'VERDE_CREMA', label: 'Verde-crema', color: '#bef264' },
     { key: 'CREMA', label: 'Crema', color: '#fde68a' },
+    { key: 'AMARILLO', label: 'Amarillo', color: '#f59e0b' },
+  ],
+  // Pulpa amarilla (nectarines y duraznos amarillos).
+  AMARILLA: [
+    { key: 'VERDE', label: 'Verde', color: '#65a30d' },
+    { key: 'VERDE_AMARILLO', label: 'Verde-amarillo', color: '#d9f99d' },
     { key: 'AMARILLO', label: 'Amarillo', color: '#f59e0b' },
   ],
   // Ciruelas negras: el fondo se evalúa como verde o virada (norma: "no rojo").
@@ -198,12 +224,66 @@ export const VARIEDADES_NORMA: ParametrosVariedad[] = [
   { variedad: 'SWEET PIXIE I / CI410 / FLAVOR PIXIE', timbrada: 'CHERRYPLUM', grupo: 'CHERRY_PLUM', firmezaMax: 7, firmezaMin: 5, firmezaUnica: true, zonaSensible: null, sensibleMin: null, fondo: 'AMARILLO', cubrimientoMin: 75, brixMin: 20, corte: 'J' },
   { variedad: 'SWEET PIXIE II / CI484 / CANDY PIXIE', timbrada: 'CHERRYPLUM', grupo: 'CHERRY_PLUM', firmezaMax: 7, firmezaMin: 5, firmezaUnica: true, zonaSensible: null, sensibleMin: null, fondo: 'AMARILLO', cubrimientoMin: 75, brixMin: 20, corte: 'J' },
   { variedad: 'DAGEN', timbrada: 'SUGAR PLUM', grupo: 'CIRUELA_DAGEN', firmezaMax: 8, firmezaMin: 6, firmezaUnica: true, zonaSensible: null, sensibleMin: null, fondo: 'CREMA', cubrimientoMin: 50, brixMin: 17, corte: 'XL' },
+  // Garcés 1.2a: nectarines blancos adicionales
+  cir('NECTARIN_BLANCO', 'AUGUST BRIGHT', 15, 13, 8, 'CREMA', 50, 12, 72), cir('NECTARIN_BLANCO', 'TIFFANY', 15, 13, 8, 'CREMA', 50, 12, 72, 'ARTIC RED'), cir('NECTARIN_BLANCO', 'GARCICA', 15, 13, 8, 'CREMA', 50, 12, 72), cir('NECTARIN_BLANCO', 'EXTREME 712 / PRO 712', 15, 13, 8, 'CREMA', 50, 12, 72, 'PRO 712'), cir('NECTARIN_BLANCO', 'EXTREME 79', 15, 12, 8, 'CREMA', 50, 12, 72, 'PRO 79'), cir('NECTARIN_BLANCO', 'EXTREME 333', 15, 12, 8, 'CREMA', 50, 12, 72, 'PRO 333'), cir('NECTARIN_BLANCO', 'BOREAL', 15, 13, 8, 'CREMA', 50, 12, 72),
+  // Garcés 1.3: nectarines amarillos
+  cir('NECTARIN_AMARILLO', 'ANDESNECUNO', 15, 13, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'ANDESNECDOS', 14, 12, 8, 'AMARILLO', 75, 14, 72),
+  cir('NECTARIN_AMARILLO', 'ANDESNECTRES', 14, 12, 8, 'AMARILLO', 75, 13, 72), cir('NECTARIN_AMARILLO', 'AUGUST FIRE', 15, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'AUGUST GLO', 14, 12, 8, 'AMARILLO', 50, 13, 72), cir('NECTARIN_AMARILLO', 'AUGUST RED', 14, 12, 8, 'AMARILLO', 50, 11, 72),
+  cir('NECTARIN_AMARILLO', 'HONEY DIVA', 14, 12, 8, 'AMARILLO', 75, 11, 72), cir('NECTARIN_AMARILLO', 'JULY RED', 14, 12, 8, 'AMARILLO', 50, 12, 72),
+  cir('NECTARIN_AMARILLO', 'MAGNUM RED', 14, 12, 8, 'AMARILLO', 50, 11, 72), cir('NECTARIN_AMARILLO', 'NE-168', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'NE-269', 14, 12, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'NE-300', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'ORION', 14, 12, 8, 'AMARILLO', 50, 10, 72), cir('NECTARIN_AMARILLO', 'RED DIAMOND', 14, 12, 8, 'AMARILLO', 75, 13, 72),
+  cir('NECTARIN_AMARILLO', 'RED DREAM', 14, 12, 8, 'AMARILLO', 75, 10, 72), cir('NECTARIN_AMARILLO', 'RED GLEN', 14, 12, 8, 'AMARILLO', 50, 14, 72),
+  cir('NECTARIN_AMARILLO', 'RED JIM', 14, 12, 8, 'AMARILLO', 50, 13, 72), cir('NECTARIN_AMARILLO', 'RUBY DIAMOND', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'SEPTEMBER RED', 14, 12, 8, 'AMARILLO', 50, 12, 72), cir('NECTARIN_AMARILLO', 'SPRING BRIGHT', 14, 12, 8, 'AMARILLO', 75, 10, 72),
+  cir('NECTARIN_AMARILLO', 'SPRING RED', 14, 12, 8, 'AMARILLO', 75, 12, 78), cir('NECTARIN_AMARILLO', 'SUMMER BRIGHT', 14, 12, 8, 'AMARILLO', 75, 11, 72),
+  cir('NECTARIN_AMARILLO', 'SUMMER DIAMOND', 14, 12, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'SUMMER FIRE', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'SUPER AUGUST', 14, 12, 8, 'AMARILLO', 50, 12, 72), cir('NECTARIN_AMARILLO', 'SWEET RED DIAMOND', 14, 12, 8, 'AMARILLO', 75, 13, 72),
+  cir('NECTARIN_AMARILLO', 'VENUS', 15, 12, 8, 'AMARILLO', 50, 10, 72), cir('NECTARIN_AMARILLO', 'ZEE GLO', 14, 12, 8, 'AMARILLO', 75, 11, 72),
+  cir('NECTARIN_AMARILLO', 'GRAN DELIGHT', 14, 12, 8, 'AMARILLO', 50, 10, 72), cir('NECTARIN_AMARILLO', 'NE-308', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'AUGUST BRIGHT', 14, 12, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'GRAND BRIGHT', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'CLARISS', 14, 12, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'GARDETA', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'GARTAIRO', 14, 12, 8, 'AMARILLO', 75, 12, 72), cir('NECTARIN_AMARILLO', 'LUCIANA', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  cir('NECTARIN_AMARILLO', 'KINOLEA', 14, 12, 8, 'AMARILLO', 75, 12, 72),
+  // Garcés 1.1a: duraznos amarillos
+  cir('DURAZNO_AMARILLO', 'AUGUST FLAME', 14, 12, 8, 'AMARILLO', 50, 11, 72), cir('DURAZNO_AMARILLO', 'AUGUST LADY', 14, 12, 8, 'AMARILLO', 50, 12, 72),
+  cir('DURAZNO_AMARILLO', 'AUTUMN ZEE', 14, 12, 8, 'AMARILLO', 50, 10, 72), cir('DURAZNO_AMARILLO', 'BEAUTY SWEET', 14, 12, 8, 'AMARILLO', 50, 11, 72),
+  cir('DURAZNO_AMARILLO', 'ELEGANT LADY', 14, 12, 8, 'AMARILLO', 50, 11, 72), cir('DURAZNO_AMARILLO', 'JUNE LADY', 14, 12, 8, 'AMARILLO', 50, 10, 72),
+  cir('DURAZNO_AMARILLO', 'RICH LADY', 13, 11, 8, 'AMARILLO', 75, 10, 72), cir('DURAZNO_AMARILLO', 'ROYAL GLORY', 13, 11, 8, 'AMARILLO', 50, 11, 72),
+  cir('DURAZNO_AMARILLO', 'RYAN SUN', 14, 12, 8, 'AMARILLO', 50, 12, 72), cir('DURAZNO_AMARILLO', 'SEPTEMBER SUN', 14, 12, 8, 'AMARILLO', 50, 13, 72),
+  cir('DURAZNO_AMARILLO', 'SWEET SEPTEMBER', 14, 12, 8, 'AMARILLO', 50, 12, 72), cir('DURAZNO_AMARILLO', 'ZEE LADY', 14, 12, 8, 'AMARILLO', 50, 12, 72),
+  cir('DURAZNO_AMARILLO', 'DU 600', 14, 12, 8, 'AMARILLO', 50, 11, 72),
+  // Garcés 1.1b: duraznos blancos
+  cir('DURAZNO_BLANCO', 'SEPTEMBER SNOW', 14, 12, 8, 'AMARILLO', 50, 11, 52), cir('DURAZNO_BLANCO', 'AUGUST PRINCESS', 14, 12, 8, 'CREMA', 50, 10, 52),
+  cir('DURAZNO_BLANCO', 'PEARL PRINCESS', 14, 12, 8, 'CREMA', 50, 10, 52), cir('DURAZNO_BLANCO', 'SNOW BEAUT', 14, 12, 8, 'CREMA', 50, 10, 52),
+  cir('DURAZNO_BLANCO', 'SNOW KING', 14, 12, 8, 'CREMA', 50, 10, 52),
+  // Garcés 1.6: candy plums (Fall Fiesta se timbra como Flavor Sweet)
+  cir('CANDY_PLUM', 'CANDY STRIPE / CANDY RED', 7, 5, 5, 'AMARILLO', 50, 12, 88, 'CANDY RED'), cir('CANDY_PLUM', 'CRIMSON FALL', 8, 6, 5, 'ROJO', 75, 14, 78),
+  cir('CANDY_PLUM', 'CRIMSON KAT / SWEET GARNET 1', 8, 6, 5, 'ROJO', 75, 14, 78, 'SWEET GARNET'), cir('CANDY_PLUM', 'FALL FIESTA', 8, 6, 6, 'AMARILLO', 75, 16, 72),
+  cir('CANDY_PLUM', 'FLAVOR HEART', 8, 6, 5, 'ROJO', 75, 13, 72), cir('CANDY_PLUM', 'FLAVOR SWEET', 9, 7, 5, 'ROJO', 75, 17, 78),
+  cir('CANDY_PLUM', 'M2022', 9, 7, 6, 'AMARILLO', 50, 20, 88), cir('CANDY_PLUM', 'RED GRANADE', 9, 7, 5, 'AMARILLO', 75, 15, 88),
+  cir('CANDY_PLUM', 'RED LYON', 9, 7, 6, 'AMARILLO', 50, 15, 88), cir('CANDY_PLUM', 'SILVER RED / A13-16', 9, 7, 6, 'AMARILLO', 50, 18, 88, 'SILVER RED'),
+  cir('CANDY_PLUM', 'SWEET MARY', 9, 7, 5, 'AMARILLO', 50, 14, 98), cir('CANDY_PLUM', 'SUMMER BREEZE', 9, 7, 5, 'AMARILLO', 75, 15, 88),
+  cir('CANDY_PLUM', 'RED PHEONIX', 10, 8, 6, 'AMARILLO', 50, 14, 98), cir('CANDY_PLUM', 'FLAVOR BLAST / FLAVOR PUNCH / CI473', 10, 8, 6, 'AMARILLO', 50, 14, 98, 'FLAVOR PUNCH'),
 ]
 
-export function parametrosVariedad(variedad: string | null | undefined): ParametrosVariedad | null {
+// Busca por nombre exacto, luego por alias ("A / B") y por último por nombre
+// timbrado. Si se indica el grupo, se prefiere esa especie (hay nombres que
+// aparecen en dos tablas, ej. AUGUST BRIGHT en nectarín blanco y amarillo).
+export function parametrosVariedad(variedad: string | null | undefined, grupo?: string | null): ParametrosVariedad | null {
   if (!variedad) return null
-  const v = variedad.trim().toUpperCase()
-  return VARIEDADES_NORMA.find((p) => p.variedad === v || p.timbrada === v || p.variedad.split(' / ').includes(v)) ?? null
+  const v = variedad.trim().toUpperCase().replace(/\s+/g, ' ')
+  const criterios: ((p: ParametrosVariedad) => boolean)[] = [
+    (p) => p.variedad === v,
+    (p) => p.variedad.split(' / ').includes(v),
+    (p) => p.timbrada === v,
+  ]
+  for (const c of criterios) {
+    const candidatos = VARIEDADES_NORMA.filter(c)
+    if (candidatos.length) return candidatos.find((p) => p.grupo === grupo) ?? candidatos[0]
+  }
+  return null
 }
 
 // Frutos que cumplen el color de fondo exigido: el exigido o uno más maduro.
