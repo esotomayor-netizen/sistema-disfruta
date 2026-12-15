@@ -1,4 +1,4 @@
-// Cálculos del módulo de Muestreo de Carozos (nectarines, duraznos, ciruelas).
+// Cálculos del módulo de Muestreo de Carozos (nectarines blancos y ciruelas).
 // Los conteos se registran en unidades (frutos) y los porcentajes se calculan
 // sobre el tamaño de la muestra, como en los informes de recepción de planta.
 

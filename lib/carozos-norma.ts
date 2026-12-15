@@ -1,25 +1,24 @@
 // Parámetros de la NORMA DE CAROZOS DISFRUTAFRUIT 2025-2026 (Tablas 1.1a,
 // 1.4, 1.5 y 1.7 y Tablas 3.A, 3.B y 3.C de calibres).
 //
-// La norma recibida no trae tablas para duraznos ni nectarines amarillos: esas
-// variedades se registran igual, pero sin evaluación contra norma de madurez
-// (solo defectos) hasta que se carguen sus parámetros aquí.
+// Por ahora el módulo cubre nectarines blancos y ciruelas. Duraznos y
+// nectarines de pulpa amarilla quedan fuera hasta tener sus parámetros.
+// Una variedad que no esté en estas tablas se registra igual, pero sin
+// evaluación de madurez contra norma (solo defectos).
 
 export type GrupoCarozo =
   | 'NECTARIN_BLANCO'
-  | 'NECTARIN_AMARILLO'
-  | 'DURAZNO'
   | 'CIRUELA_NEGRA'
   | 'CIRUELA_ROJA'
   | 'CIRUELA_DAGEN'
   | 'CHERRY_PLUM'
 
-export type Especie = 'NECTARIN' | 'DURAZNO' | 'CIRUELA'
+export type Especie = 'NECTARIN' | 'CIRUELA'
 
 // Escala de calibres: por peso (g) o por diámetro (mm).
 export type EscalaCalibre = 'PESO_NECTARIN' | 'PESO_CIRUELA' | 'MM_DAGEN'
 // Escala de color de fondo, de menos a más madura.
-export type EscalaFondo = 'NECTARIN' | 'CIRUELA' | 'DAGEN' | 'CHERRY'
+export type EscalaFondo = 'NECTARIN' | 'CIRUELA_NEGRA' | 'CIRUELA' | 'DAGEN' | 'CHERRY'
 
 export interface GrupoInfo {
   key: GrupoCarozo
@@ -31,17 +30,14 @@ export interface GrupoInfo {
 
 export const GRUPOS: GrupoInfo[] = [
   { key: 'NECTARIN_BLANCO', label: 'Nectarín blanco', especie: 'NECTARIN', calibres: 'PESO_NECTARIN', fondo: 'NECTARIN' },
-  { key: 'NECTARIN_AMARILLO', label: 'Nectarín amarillo', especie: 'NECTARIN', calibres: 'PESO_NECTARIN', fondo: 'NECTARIN' },
-  { key: 'DURAZNO', label: 'Durazno', especie: 'DURAZNO', calibres: 'PESO_NECTARIN', fondo: 'NECTARIN' },
-  { key: 'CIRUELA_NEGRA', label: 'Ciruela negra', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA' },
+  { key: 'CIRUELA_NEGRA', label: 'Ciruela negra', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA_NEGRA' },
   { key: 'CIRUELA_ROJA', label: 'Ciruela roja', especie: 'CIRUELA', calibres: 'PESO_CIRUELA', fondo: 'CIRUELA' },
   { key: 'CIRUELA_DAGEN', label: "Ciruela D'Agen (Sugar plum)", especie: 'CIRUELA', calibres: 'MM_DAGEN', fondo: 'DAGEN' },
   { key: 'CHERRY_PLUM', label: 'Cherry plum', especie: 'CIRUELA', calibres: 'MM_DAGEN', fondo: 'CHERRY' },
 ]
 
 export const ESPECIES: { key: Especie; label: string }[] = [
-  { key: 'NECTARIN', label: 'Nectarines' },
-  { key: 'DURAZNO', label: 'Duraznos' },
+  { key: 'NECTARIN', label: 'Nectarines blancos' },
   { key: 'CIRUELA', label: 'Ciruelas' },
 ]
 
@@ -54,7 +50,7 @@ export function grupoInfo(g: string | null | undefined): GrupoInfo {
 export interface CalibreDef { key: string; min: number | null; max: number | null }
 
 export const CALIBRES: Record<EscalaCalibre, { unidad: 'g' | 'mm'; lista: CalibreDef[] }> = {
-  // Tabla 3.A Duraznos - Nectarines (g). PC: bajo 100 g.
+  // Tabla 3.A Nectarines (g). PC: bajo 100 g.
   PESO_NECTARIN: {
     unidad: 'g',
     lista: [
@@ -109,6 +105,11 @@ export const FONDOS: Record<EscalaFondo, ColorDef[]> = {
     { key: 'VERDE_CREMA', label: 'Verde-crema', color: '#bef264' },
     { key: 'CREMA', label: 'Crema', color: '#fde68a' },
     { key: 'AMARILLO', label: 'Amarillo', color: '#f59e0b' },
+  ],
+  // Ciruelas negras: el fondo se evalúa como verde o virada (norma: "no rojo").
+  CIRUELA_NEGRA: [
+    { key: 'VERDE', label: 'Verde', color: '#65a30d' },
+    { key: 'VIRADA', label: 'Virada', color: '#7c2d12' },
   ],
   CIRUELA: [
     { key: 'VERDE', label: 'Verde', color: '#65a30d' },
@@ -206,14 +207,14 @@ export function parametrosVariedad(variedad: string | null | undefined): Paramet
 }
 
 // Frutos que cumplen el color de fondo exigido: el exigido o uno más maduro.
-// NO_ROJO (ciruelas negras) se interpreta como "no verde": amarillo o rojo.
+// NO_ROJO (ciruelas negras) significa fruta virada.
 export function fondosQueCumplen(escala: EscalaFondo, exigido: string): string[] {
   const lista = FONDOS[escala].map((c) => c.key)
-  if (exigido === 'NO_ROJO') return lista.filter((k) => k !== 'VERDE')
+  if (exigido === 'NO_ROJO') return lista.includes('VIRADA') ? ['VIRADA'] : lista.filter((k) => k !== 'VERDE')
   const i = lista.indexOf(exigido)
   return i < 0 ? lista.filter((k) => k !== 'VERDE') : lista.slice(i)
 }
 
 export const FONDO_LABEL: Record<string, string> = {
-  CREMA: 'Crema', AMARILLO: 'Amarillo', ROJO: 'Rojo', NO_ROJO: 'No rojo',
+  CREMA: 'Crema', AMARILLO: 'Amarillo', ROJO: 'Rojo', NO_ROJO: 'Virada',
 }

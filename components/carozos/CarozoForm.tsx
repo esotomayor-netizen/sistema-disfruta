@@ -74,7 +74,7 @@ export function carozoVacio(): CarozoFormData {
 
 type SeccionConteo = 'calibres' | 'colorFondo' | 'colorCubrimiento' | 'defectosCalidad' | 'defectosCondicion'
 
-const CULTIVO_POR_ESPECIE: Record<string, string> = { NECTARIN: 'Nectarin', DURAZNO: 'Durazno', CIRUELA: 'Ciruela' }
+const CULTIVO_POR_ESPECIE: Record<string, string> = { NECTARIN: 'Nectarin', CIRUELA: 'Ciruela' }
 
 export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFormData; muestreoId?: number }) {
   const router = useRouter()
@@ -136,7 +136,9 @@ export default function CarozoForm({ inicial, muestreoId }: { inicial?: CarozoFo
       .flatMap((c) => (c.variedades ?? '').split(','))
       .map((v) => v.trim().toUpperCase())
       .filter(Boolean)
-    return Array.from(new Set([...dePredio, ...deNorma, ...(VARIEDADES_POR_CULTIVO[cultivo] ?? [])]))
+    // La lista general de nectarines incluye variedades de pulpa amarilla, que por ahora no se evalúan.
+    const generales = g.especie === 'CIRUELA' ? VARIEDADES_POR_CULTIVO[cultivo] ?? [] : []
+    return Array.from(new Set([...dePredio, ...deNorma, ...generales]))
   }, [form.grupo, g.especie, predio])
 
   const elegirVariedad = (v: string) => {
