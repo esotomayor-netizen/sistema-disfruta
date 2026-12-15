@@ -107,6 +107,7 @@ model Predio {
   checkins     CheckIn[]
   arboles      Arbol[]
   muestreos    Muestreo[]
+  muestreosCarozo MuestreoCarozo[]
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 }
@@ -154,6 +155,7 @@ model Usuario {
   informesGenerados InformeGenerado[] @relation("GeneradorInforme")
   ausencias         AusenciaTecnico[] @relation("TecnicoAusencia")
   muestreos         Muestreo[]        @relation("TecnicoMuestreo")
+  muestreosCarozo   MuestreoCarozo[]  @relation("TecnicoMuestreoCarozo")
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
@@ -538,7 +540,59 @@ model Muestreo {
   observaciones     String?
   latitud           Float?
   longitud          Float?
+  // Identificador generado en el celular. Evita duplicados cuando un muestreo
+  // guardado sin señal se reenvía y el primer envío sí había llegado.
+  clienteId         String?  @unique
   tecnico           Usuario  @relation("TecnicoMuestreo", fields: [tecnicoId], references: [id])
+  tecnicoId         Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ── Módulo Muestreo de Carozos (nectarines, duraznos y ciruelas) ───────────
+// Evaluación en terreno (pre-cosecha / cosecha) según la Norma de Carozos
+// Disfrutafruit: matriz de madurez (firmeza por zona y °Brix por fruto),
+// calibres, color de fondo y de cubrimiento, y defectos de calidad, condición
+// y críticos. Conteos en unidades; porcentajes sobre `tamanoMuestra`.
+model MuestreoCarozo {
+  id                Int      @id @default(autoincrement())
+  fecha             DateTime
+  tipo              String   @default("PRECOSECHA") // PRECOSECHA | COSECHA | DESPACHO
+  grupo             String // ver GRUPOS en lib/carozos-norma.ts
+  especie           String // NECTARIN | DURAZNO | CIRUELA
+  variedad          String
+  predio            Predio?  @relation(fields: [predioId], references: [id])
+  predioId          Int?
+  productor         String?
+  cuartel           String?
+  lote              String?
+  guia              String?
+  nEnvases          String?
+  kilos             Float?
+  tamanoMuestra     Int      @default(0)
+  tempPulpa         Float?
+  // { "48": 27, "52": 9, "PC": 2 } — unidades por calibre
+  calibres          Json     @default("{}")
+  // Pesos (g) o diámetros (mm) individuales usados para asignar calibre
+  medidas           Float[]  @default([])
+  // { "CREMA": 69, "VERDE_CREMA": 31 }
+  colorFondo        Json     @default("{}")
+  // { "C50_75": 24, "C75_100": 73 }
+  colorCubrimiento  Json     @default("{}")
+  // [{ "brix": 11.4, "mejilla1": 12.4, "mejilla2": 14, "hombro1": 8.2, ... }]
+  madurez           Json     @default("[]")
+  defectosCalidad   Json     @default("{}")
+  defectosCondicion Json     @default("{}")
+  // { "insectos": true, "residuos": false }
+  criticos          Json     @default("{}")
+  // { "materiaVegetal": true, ... }
+  llegada           Json     @default("{}")
+  fotos             Json     @default("[]")
+  observaciones     String?
+  latitud           Float?
+  longitud          Float?
+  clienteId         String?  @unique
+  tecnico           Usuario  @relation("TecnicoMuestreoCarozo", fields: [tecnicoId], references: [id])
   tecnicoId         Int
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
