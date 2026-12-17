@@ -22,7 +22,7 @@ export default function CheckInKpiPage() {
   const [stats, setStats] = useState<StatMes[]>([])
 
   useEffect(() => {
-    fetch('/api/equipo?encargados=true')
+    fetch('/api/equipo')
       .then((r) => r.json())
       .then((u: Usuario[]) => setTecnicos(u.filter((x) => x.activo)))
   }, [])
